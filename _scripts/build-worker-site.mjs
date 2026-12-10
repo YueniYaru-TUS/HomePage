@@ -42,11 +42,7 @@ if (!form.includes('action="https://formsubmit.co/contact@yueniyaru.com"')) {
 }
 form = form
   .replace('action="https://formsubmit.co/contact@yueniyaru.com"', 'action="/api/contact"')
-  .replace(/^[ \t]*<input type="hidden" name="_(?:url|subject|autoresponse|next)"[^>]*>\r?\n/gm, '')
-  .replace('フォームの送信と受付完了メールの配信には FormSubmit を利用します。',
-    siteKey ? '送信の際に、スパム防止の確認が表示される場合があります。' : 'このプレビューでは、フォームのメール送信は準備中です。')
-  .replace('受付完了メールを、お問い合わせ内容の控えとともに入力したアドレスへお送りします。',
-    '受付完了メールを入力したアドレスにお送りします。');
+  .replace(/^[ \t]*<input type="hidden" name="_(?:url|subject|autoresponse|next)"[^>]*>\r?\n/gm, '');
 if (siteKey) {
   form = form
     .replace('</head>', '  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>\n</head>')
