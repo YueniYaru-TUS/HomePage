@@ -1,4 +1,4 @@
-// 問い合わせフォームの切り替えと入力確認を、このページ内で行う。
+// 相談の種類に合わせて入力欄を切り替え、入力を検証してから送信する。
 (() => {
   const form = document.querySelector('#contact-form');
   if (!form) return;
@@ -7,10 +7,11 @@
   const typeGroup = form.querySelector('.contact-type');
   const radios = [...form.querySelectorAll('input[name="category"]')];
   const panels = [...form.querySelectorAll('[data-contact-category]')];
-  const textFields = [...form.querySelectorAll('input:not([type="radio"]), textarea')];
+  const textFields = [...form.querySelectorAll('input:is([type="text"], [type="email"]), textarea')];
   const hint = form.querySelector('#contact-type-hint');
   const typeError = form.querySelector('#contact-type-error');
   const result = form.querySelector('#contact-result');
+  const submit = form.querySelector('button[type="submit"]');
   const descriptions = {
     student: '参加や見学のご希望、活動について気になることなど、お気軽にご相談ください。',
     partner: '開発・DX・AI活用のご相談、交流・登壇・共同企画など、ご相談の概要をお聞かせください。',
@@ -51,9 +52,11 @@
   }
 
   form.addEventListener('submit', event => {
-    event.preventDefault();
-    const input = new FormData(form);
-    const category = input.get('category');
+    if (submit.disabled || fieldset.disabled) {
+      event.preventDefault();
+      return;
+    }
+    const category = radios.find(radio => radio.checked)?.value;
     const invalid = [];
     if (!Object.hasOwn(descriptions, category)) {
       setTypeError('お問い合わせの種類を選んでください。');
@@ -64,12 +67,21 @@
     }
     result.toggleAttribute('data-invalid', invalid.length > 0);
     if (invalid.length) {
+      event.preventDefault();
       result.textContent = '入力内容に確認が必要な項目があります。';
       invalid[0].focus();
       return;
     }
-    // 将来の送信処理は、この検証後の入力データを受け取る。現段階は確認結果だけを表示する。
-    result.textContent = '入力形式を確認しました。受付準備中のため、内容は送信されていません。';
+    // 通常のフォーム送信で FormSubmit の確認画面に進む。
+    submit.disabled = true;
+    result.textContent = '送信先に接続しています。';
+  });
+
+  addEventListener('pageshow', () => {
+    if (submit.disabled) {
+      submit.disabled = false;
+      result.textContent = '';
+    }
   });
 
   for (const radio of radios) radio.addEventListener('change', updateCategory);

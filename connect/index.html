@@ -46,18 +46,20 @@
       <p>活動について知りたいことや、一緒に取り組んでみたいことをお聞かせください。</p>
       <div class="contact-mail">
         <h3>メールでのご連絡</h3>
-        <!-- 公式アドレス確定後に、準備中の案内をメールリンクへ差し替える。 -->
-        <p>社会人・企業・団体の方に向けた公式メール窓口は準備中です。</p>
+        <p><a class="detail-inline-link" href="mailto:contact@yueniyaru.com">contact@yueniyaru.com</a></p>
       </div>
     </div>
     <div class="contact-form-area">
       <div class="contact-notice" id="contact-notice">
-        <p><strong>お問い合わせの受付は準備中です。</strong></p>
-        <p>現在は入力内容の確認までお試しいただけます。入力した内容は送信されません。</p>
+        <p>受付完了メールを、お問い合わせ内容の控えとともに入力したアドレスへお送りします。</p>
+        <p>フォームの送信と受付完了メールの配信には FormSubmit を利用します。</p>
       </div>
-      <noscript><p class="contact-no-script">入力欄の切り替えと入力確認にはJavaScriptが必要です。</p></noscript>
-      <!-- 送信先を接続するまでは、ブラウザーの標準送信でも通信が発生しない方式にする。 -->
-      <form id="contact-form" method="dialog" aria-describedby="contact-notice" novalidate>
+      <noscript><p class="contact-no-script">フォームのご利用にはJavaScriptが必要です。メール窓口からもお問い合わせいただけます。</p></noscript>
+      <form id="contact-form" action="https://formsubmit.co/contact@yueniyaru.com" method="post" aria-describedby="contact-notice" novalidate>
+        <input type="hidden" name="_url" value="https://yueniyaru.com/connect/">
+        <input type="hidden" name="_subject" value="【∴やる】公式サイトからのお問い合わせ">
+        <input type="hidden" name="_autoresponse" value="∴やるへのお問い合わせを受け付けました。内容を確認し、担当者よりご連絡いたします。">
+        <input type="hidden" name="_next" value="https://yueniyaru.com/connect/thanks.html">
         <fieldset class="contact-form-fields" disabled>
           <fieldset class="contact-type" aria-describedby="contact-type-hint contact-type-error">
             <legend>お問い合わせの種類 <span class="contact-required">必須</span></legend>
@@ -123,8 +125,7 @@
             <p class="contact-error" id="contact-message-error"></p>
           </div>
           <div class="contact-actions">
-            <button class="contact-check" type="submit">入力内容を確認する <span aria-hidden="true">→</span></button>
-            <p class="contact-hint">このボタンで送信されることはありません。</p>
+            <button class="contact-check" type="submit">お問い合わせを送信する <span aria-hidden="true">→</span></button>
           </div>
         </fieldset>
         <p id="contact-result" class="contact-result" role="status"></p>
