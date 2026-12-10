@@ -57,7 +57,7 @@ export async function openSakuraSmtp(username, password) {
   const decoder = new TextDecoder();
   let pending = '';
 
-  async function expect(...expected) {
+  async function expect(step, ...expected) {
     for (;;) {
       const next = pending.indexOf('\r\n');
       if (next !== -1) {
@@ -65,7 +65,18 @@ export async function openSakuraSmtp(username, password) {
         pending = pending.slice(next + 2);
         if (!/^\d{3}(?:[- ]|$)/.test(line)) throw new Error('Invalid SMTP response');
         const status = Number(line.slice(0, 3));
-        if (!expected.includes(status)) throw new Error(`Unexpected SMTP status ${status}`);
+        if (!expected.includes(status)) {
+          const error = new Error(`Unexpected SMTP status ${status}`);
+          error.step = step;
+          error.smtpStatus = status;
+          error.enhancedStatus = /^\d{3}[- ]([245]\.\d{1,3}\.\d{1,3})\b/.exec(line)?.[1];
+          error.reason = /command rejected/i.test(line) ? 'command-rejected'
+            : /sender address rejected|sender.*denied/i.test(line) ? 'sender-rejected'
+            : /recipient address rejected|user unknown/i.test(line) ? 'recipient-rejected'
+            : /authentication required|not authenticated/i.test(line) ? 'authentication-required'
+            : /spam|relay|blocked|prohibit/i.test(line) ? 'policy' : undefined;
+          throw error;
+        }
         if (line[3] !== '-') return;
       } else {
         const { value, done } = await withTimeout(reader.read());
@@ -76,9 +87,9 @@ export async function openSakuraSmtp(username, password) {
     }
   }
 
-  async function command(line, ...expected) {
+  async function command(step, line, ...expected) {
     await withTimeout(writer.write(encoder.encode(line + '\r\n')));
-    await expect(...expected);
+    await expect(step, ...expected);
   }
 
   async function close() {
@@ -89,9 +100,9 @@ export async function openSakuraSmtp(username, password) {
 
   try {
     await withTimeout(socket.opened);
-    await expect(220);
-    await command(`EHLO ${domain}`, 250);
-    await command(`AUTH PLAIN ${base64(`\0${username}\0${password}`)}`, 235);
+    await expect('greeting', 220);
+    await command('ehlo', `EHLO ${domain}`, 250);
+    await command('auth', `AUTH PLAIN ${base64(`\0${username}\0${password}`)}`, 235);
   } catch (error) {
     await close().catch(() => {});
     throw error;
@@ -100,11 +111,11 @@ export async function openSakuraSmtp(username, password) {
   return {
     async send(message) {
       const data = plainMessage(message);
-      await command(`MAIL FROM:<${message.from.email}>`, 250);
-      await command(`RCPT TO:<${message.to}>`, 250, 251);
-      await command('DATA', 354);
+      await command('envelope-from', `MAIL FROM:<${message.from.email}>`, 250);
+      await command('envelope-to', `RCPT TO:<${message.to}>`, 250, 251);
+      await command('data', 'DATA', 354);
       await withTimeout(writer.write(encoder.encode(data)));
-      await expect(250);
+      await expect('queued', 250);
     },
     close,
   };

@@ -90,17 +90,26 @@ async function contact(request, env, url) {
   ].join('\n');
   let mailer;
   let received = false;
+  let stage = 'connect';
   try {
     mailer = await openSakuraSmtp(env.SAKURA_SMTP_USERNAME || address, env.SAKURA_SMTP_PASSWORD);
+    stage = 'office';
     await mailer.send({ from, to: address, reply: email, subject: '【∴やる】公式サイトからのお問い合わせ', text: body });
     received = true;
+    stage = 'receipt';
     await mailer.send({
       from, to: email, reply: address, subject: '【∴やる】お問い合わせを受け付けました',
       text: '∴やるへのお問い合わせを受け付けました。\n内容を確認し、担当者よりご連絡いたします。\n\n∴やる\ncontact@yueniyaru.com',
     });
-  } catch {
+  } catch (error) {
+    const detail = String(error?.message ?? '');
+    const code = error?.smtpStatus
+      ?? (/TLS|certificate/i.test(detail) ? 'tls' : /timed out/i.test(detail) ? 'timeout' : /closed/i.test(detail) ? 'closed' : 'connection');
+    const signature = [stage, error?.step, code, error?.enhancedStatus, error?.reason].filter(Boolean).join(' ');
+    console.warn('Contact SMTP failed', signature);
     if (received) return feedback('お問い合わせは受け付けました。受付完了メールの送信に失敗しました。お問い合わせの再送は不要です。', 200);
-    return feedback('お問い合わせを送信できませんでした。時間をおいて再度お試しいただくか、メール窓口をご利用ください。', 502);
+    const diagnostic = env.PREVIEW_SMTP_DIAGNOSTICS === '1' && url.hostname.endsWith('.workers.dev') ? `\n${signature}` : '';
+    return feedback('お問い合わせを送信できませんでした。時間をおいて再度お試しいただくか、メール窓口をご利用ください。' + diagnostic, 502);
   } finally {
     await mailer?.close().catch(() => {});
   }
