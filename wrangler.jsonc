@@ -5,6 +5,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": false,
+  "vars": {
+    "SAKURA_SMTP_USERNAME": "contact@yueniyaru.sakura.ne.jp"
+  },
   "assets": {
     "directory": "./_site-worker/",
     "binding": "ASSETS",
