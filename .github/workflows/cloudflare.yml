@@ -30,9 +30,14 @@ jobs:
       - name: 公式サイトを生成
         run: |
           npm ci --ignore-scripts
-          npm run build:worker
+          if [ "$CLOUDFLARE_HOMEPAGE_PRODUCTION" = true ]; then
+            npm run build:worker
+          else
+            npm run build:worker -- --preview
+          fi
         env:
           CF_TURNSTILE_SITE_KEY: ${{ vars.CF_TURNSTILE_SITE_KEY }}
+          CLOUDFLARE_HOMEPAGE_PRODUCTION: ${{ vars.CLOUDFLARE_HOMEPAGE_PRODUCTION }}
       - name: Workersへ公開
         run: npx --no-install wrangler deploy
         env:
