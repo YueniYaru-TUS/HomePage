@@ -5,9 +5,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [
-    { "pattern": "yueniyaru.com", "custom_domain": true }
-  ],
+  // yueniyaru.com/* はゾーンの Worker ルートで管理する。
   "vars": {
     "SAKURA_SMTP_USERNAME": "contact@yueniyaru.sakura.ne.jp"
   },
