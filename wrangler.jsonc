@@ -3,8 +3,11 @@
   "main": "_worker/index.mjs",
   "compatibility_date": "2026-11-20",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
+  "workers_dev": false,
   "preview_urls": false,
+  "routes": [
+    { "pattern": "yueniyaru.com", "custom_domain": true }
+  ],
   "vars": {
     "SAKURA_SMTP_USERNAME": "contact@yueniyaru.sakura.ne.jp"
   },
