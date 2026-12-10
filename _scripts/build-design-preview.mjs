@@ -1,10 +1,11 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { resolve, join } from 'node:path';
+import { basename, dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const drafts = join(root, '_design-preview');
 const output = resolve(process.argv[2] ?? join(root, '_site', 'design-preview'));
+const publishSecond = process.argv[3] === '--publish-second';
 const pageLabels = { home: 'HOME', about: 'About', activity: 'Activity', achievements: 'Achievements' };
 const designLabels = { first: '第一案', second: '第二案' };
 const entry = (design, page = 'home') => `${design}${page === 'home' ? '' : `-${page}`}.html`;
@@ -92,10 +93,12 @@ const files = new Map([
   ['first.html', decorate(firstHome, 'first', 'home', ['design-02.css', 'home-preview.css'])],
   ['second.html', decorate(secondHome, 'second', 'home', ['design-02.css'], 'design-02-activity.js')],
 ]);
+const secondDetails = new Map();
 for (const [page, source] of Object.entries({ about, activity: activityDetail, achievements })) {
   files.set(entry('first', page), decorate(source, 'first', page));
   const redesigned = secondaryDetails[page].replace(/<body class="([^"]+)"/, (_, classes) =>
     `<body class="${classes} two-detail two-detail-${page}"`);
+  secondDetails.set(`${page}.html`, redesigned);
   files.set(entry('second', page), decorate(redesigned, 'second', page, ['design-02-details.css']));
 }
 
@@ -105,3 +108,18 @@ await Promise.all([
   ...[...variantAssets, 'preview.css', 'preview-switch.js'].map(file => copyFile(join(drafts, file), join(output, file))),
 ]);
 console.log(`デザイン比較 ${files.size}ページを生成しました。`);
+
+if (publishSecond) {
+  // 比較版と同じ本文を使い、通常URLでは公式サイトのリンクとSEO情報を保持する。
+  const assets = basename(output);
+  const site = dirname(output);
+  const homeHead = `  <link rel="stylesheet" href="${assets}/design-02.css">
+  <script src="${assets}/design-02-activity.js" defer></script>`;
+  const detailHead = `  <link rel="stylesheet" href="${assets}/design-02-details.css">`;
+  await Promise.all([
+    writeFile(join(site, 'index.html'), secondHome.replace('</head>', `${homeHead}\n</head>`)),
+    ...[...secondDetails].map(([file, markup]) =>
+      writeFile(join(site, file), markup.replace('</head>', `${detailHead}\n</head>`))),
+  ]);
+  console.log('通常URL用に第二案の4ページを生成しました。');
+}

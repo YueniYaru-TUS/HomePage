@@ -26,13 +26,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: 実績ページ・NEWS・比較プレビューを生成
+      - name: 実績ページ・NEWSを生成
         run: |
           npm ci --ignore-scripts
           npm run build:achievements
           npm run build:news
-          # 生成済みのHOMEから、比較版にも同じ新着NEWSを取り込む。
-          node _scripts/build-design-preview.mjs _site/design-preview
       - name: 公開ファイルをまとめる
         run: |
           mkdir -p _site
@@ -40,6 +38,8 @@ jobs:
             xargs -0 cp --parents --target-directory=_site --
           cp sitemap.xml _site/
           if [ -d news ]; then cp -r news _site/; fi
+      - name: 比較プレビューと通常表示の第二案を生成
+        run: node _scripts/build-design-preview.mjs _site/design-preview --publish-second
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
