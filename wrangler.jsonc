@@ -1,0 +1,21 @@
+{
+  "name": "yueniyaru-homepage",
+  "main": "_worker/index.mjs",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./_site-worker/",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": ["/api/contact"]
+  },
+  "ratelimits": [
+    {
+      "name": "CONTACT_LIMIT",
+      "namespace_id": "91212010",
+      "simple": { "limit": 4, "period": 60 }
+    }
+  ]
+}

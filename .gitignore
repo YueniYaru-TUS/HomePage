@@ -1,4 +1,8 @@
 node_modules/
+/.wrangler/
+/_site-worker/
+.dev.vars
+.dev.vars.*
 .env
 .env.*
 !.env.example

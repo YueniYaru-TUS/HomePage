@@ -5,10 +5,12 @@
     "build:news": "node _scripts/build-news.mjs",
     "check:news": "node _scripts/build-news.mjs --check",
     "build:achievements": "node _scripts/build-achievements.mjs",
-    "check:achievements": "node _scripts/build-achievements.mjs --check"
+    "check:achievements": "node _scripts/build-achievements.mjs --check",
+    "build:worker": "node _scripts/build-worker-site.mjs"
   },
   "devDependencies": {
     "image-size": "2.1.0",
-    "markdown-it": "15.0.3"
+    "markdown-it": "15.0.3",
+    "wrangler": "4.162.0"
   }
 }

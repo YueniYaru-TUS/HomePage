@@ -1,0 +1,40 @@
+name: NEWSを生成してCloudflare Workersへ公開
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # 日本時間の午前0時19分に、日付が変わって公開対象になった記事を生成する。
+    - cron: '19 15 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-homepage
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_HOMEPAGE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: 公式サイトを生成
+        run: |
+          npm ci --ignore-scripts
+          npm run build:worker
+        env:
+          CF_TURNSTILE_SITE_KEY: ${{ vars.CF_TURNSTILE_SITE_KEY }}
+      - name: Workersへ公開
+        run: npx --no-install wrangler deploy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
